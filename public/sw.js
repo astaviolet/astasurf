@@ -13,7 +13,7 @@
 /* ATENÇÃO: ao publicar mudança de shell, subir este número E o ?v= do
  * index.html (js/css) juntos — o index.html usa ?v=N para furar o cache
  * HTTP do GitHub Pages (max-age=600) e o controllerchange recarrega a página. */
-var VERSION = 'astasurf-v5';
+var VERSION = 'astasurf-v6';
 var SHELL_CACHE = VERSION + '-shell';
 var BUILD_CACHE = VERSION + '-build';
 
@@ -76,6 +76,27 @@ function isBuildFile(url) {
   return /\.unityweb(\?.*)?$/.test(url.pathname) || /\.wasm(\?.*)?$/.test(url.pathname) || /\/Build\//.test(url.pathname);
 }
 
+/* ---- Patch em tempo de entrega (SÓ o JS do framework) ----
+ * O framework oficial expõe _JS_Eval_OpenURL: `location.href=<url vinda do C#
+ * do jogo>` — em certos fluxos o jogo usa isso para navegar PARA FORA do nosso
+ * site (reproduzido no celular do usuário). O arquivo original no repo NÃO é
+ * tocado (hash-check continua passando, byte a byte); o patch existe apenas na
+ * resposta HTTP que este SW entrega, e toda URL bloqueada vai pro console.
+ * Segunda camada: Navigation API no index.html. Documentado em docs/versao.md. */
+var FRAMEWORK_PATCH_FROM = 'function _JS_Eval_OpenURL(ptr){var str=Pointer_stringify(ptr);location.href=str}';
+var FRAMEWORK_PATCH_TO = 'function _JS_Eval_OpenURL(ptr){var str=Pointer_stringify(ptr);console.warn("[astasurf] OpenURL bloqueado:",str)}';
+
+function isFramework(url) { return /wasm\.framework\.unityweb(\?.*)?$/i.test(url.pathname); }
+
+function patchFrameworkBytes(buf) {
+  try {
+    var text = new TextDecoder('utf-8').decode(buf);
+    if (text.indexOf(FRAMEWORK_PATCH_FROM) < 0) return new Uint8Array(buf); /* já patchado/outra versão */
+    var out = text.split(FRAMEWORK_PATCH_FROM).join(FRAMEWORK_PATCH_TO);
+    return new TextEncoder().encode(out);
+  } catch (e) { return new Uint8Array(buf); }
+}
+
 /* Baixa o sidecar .br e devolve os bytes originais decomprimidos. */
 function tryBrotli(request, url) {
   if (typeof DecompressionStream !== 'function') return Promise.resolve(null);
@@ -83,10 +104,11 @@ function tryBrotli(request, url) {
   return fetch(brUrl).then(function (brResp) {
     if (!brResp || !brResp.ok) return null;
     return brResp.arrayBuffer().then(function (brBuf) {
-      var ds = new DecompressionStream('br');
-      var stream = new Blob([brBuf]).stream().pipeThrough(ds);
-      return new Response(stream).arrayBuffer().then(function (decoded) {
-        return new Response(decoded, {
+        var ds = new DecompressionStream('br');
+        var stream = new Blob([brBuf]).stream().pipeThrough(ds);
+        return new Response(stream).arrayBuffer().then(function (decoded) {
+          if (isFramework(url)) decoded = patchFrameworkBytes(decoded); /* OpenURL neutralizado em entrega */
+          return new Response(decoded, {
           status: 200,
           headers: {
             'Content-Type': 'application/octet-stream',
@@ -118,6 +140,20 @@ self.addEventListener('fetch', function (e) {
               return brResp;
             }
             return fetch(req).then(function (resp) {
+              /* framework: patch em entrega mesmo no fallback sem brotli */
+              if (isFramework(url) && resp && resp.ok) {
+                return resp.arrayBuffer().then(function (buf) {
+                  var patched = patchFrameworkBytes(buf);
+                  return new Response(patched, {
+                    status: 200,
+                    headers: {
+                      'Content-Type': 'application/octet-stream',
+                      'Content-Length': String(patched.byteLength),
+                      'X-astasurf-encoding': 'patched'
+                    }
+                  });
+                });
+              }
               /* nunca cachear página de erro/HTML como se fosse o binário */
               var ct = (resp && resp.headers && resp.headers.get('Content-Type')) || '';
               if (resp && resp.ok && !/text\/html/i.test(ct)) cache.put(req, resp.clone()).catch(function () { /* quota */ });

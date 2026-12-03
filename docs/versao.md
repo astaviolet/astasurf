@@ -129,3 +129,28 @@ node tools/precompress.mjs --dir public/build
   DMCA (basta apagar `public/build/` + a release; a camada de mod permanece).
 - Nada aqui é um "crack": não há bypass de pagamento, não há remoção de DRM, o jogo
   é o build web **oficial gratuito** da Kiloo, sem edição binária.
+## 7. Patch em tempo de entrega: `_JS_Eval_OpenURL` (anti-saída do site)
+
+O framework oficial (`SanFrancisco.wasm.framework.unityweb`, JS não-ofuscado de 521 KB)
+expõe a utility `_JS_Eval_OpenURL(ptr)` — `location.href = <url enviada pelo C# do jogo>`.
+Certos fluxos do jogo usam isso para **navegar para fora do nosso site** (redirecionamento
+observado em celular real, Chrome/Android 158).
+
+**O que fazemos** (regra "puro e real" preservada):
+
+- O arquivo original em `public/build/sanfrancisco/Build/` **não é tocado** — continua
+  byte a byte oficial, e `node tools/hash-check.mjs` passa normalmente.
+- O **service worker** (`public/sw.js`) aplica um patch de ~70 bytes **somente na resposta
+  HTTP**: a função passa a logar `[astasurf] OpenURL bloqueado: <url>` em vez de navegar.
+  Funciona nos dois caminhos (sidecar Brotli e fallback de rede).
+- Segunda camada: **Navigation API** no `index.html` bloqueia qualquer navegação
+  cross-origin (Chromium 107+), pegando até tentativas via `eval`.
+- Nada de iframe/sandbox: o jogo roda same-origin, com IndexedDB/UnityCache intactos.
+
+**Por que é aceitável**: a modificação não recompila nem altera o jogo (é uma utility de
+navegação do glue, não gameplay); os binários oficiais permanecem íntegros e verificáveis;
+a mudança é mínima, documentada aqui, e reversível (desligue o SW e o comportamento
+original volta). Sem ela, o requisito "tem que ser no NOSSO site" é violado pelo próprio jogo.
+
+**Limitação honesta**: navegadores sem Service Worker ou sem DecompressionStream('br')
+recebem o framework sem patch (aí só a Navigation API segura, se o navegador a suportar).
