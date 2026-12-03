@@ -13,7 +13,7 @@
 /* ATENÇÃO: ao publicar mudança de shell, subir este número E o ?v= do
  * index.html (js/css) juntos — o index.html usa ?v=N para furar o cache
  * HTTP do GitHub Pages (max-age=600) e o controllerchange recarrega a página. */
-var VERSION = 'astasurf-v7';
+var VERSION = 'astasurf-v8';
 var SHELL_CACHE = VERSION + '-shell';
 var BUILD_CACHE = VERSION + '-build';
 
@@ -35,13 +35,25 @@ var SHELL_FILES = [
 ];
 
 self.addEventListener('install', function (e) {
+  /* Nunca bloquear a instalação: shell vem da rede com timeout de 4 s por
+   * arquivo (página funciona sem rede); falhas não abortam o install. */
+  function precache(u) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+    return fetch(u, { cache: 'reload', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (resp) {
+        clearTimeout(to);
+        if (!resp || !resp.ok) return null;
+        return caches.open(SHELL_CACHE).then(function (cache) { return cache.put(u, resp.clone()); });
+      })
+      .catch(function () { clearTimeout(to); /* segue sem ele */ });
+  }
   e.waitUntil(
-    caches.open(SHELL_CACHE).then(function (cache) {
-      return Promise.all(SHELL_FILES.map(function (u) {
-        return cache.add(new Request(u, { cache: 'reload' })).catch(function () { /* segue sem ele */ });
-      }));
-    }).then(function () { return self.skipWaiting(); })
+    Promise.all(SHELL_FILES.map(precache)).then(function () { return self.skipWaiting(); })
+      .catch(function () { return self.skipWaiting(); })
   );
+  /* fallback de segurança: nunca deixar o install pendurado para sempre */
+  setTimeout(function () { try { self.skipWaiting(); } catch (e) {} }, 3000);
 });
 
 self.addEventListener('activate', function (e) {
