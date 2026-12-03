@@ -1,0 +1,132 @@
+/* ============================================================================
+ * astasurf — sw.js
+ * Service worker da camada de mod:
+ *  1. Cache-first dos arquivos do build (second load instantâneo no celular);
+ *  2. Sidecars Brotli (.br): baixa a versão comprimida (~4x menor no wasm),
+ *     decomprime no aparelho (DecompressionStream) e entrega os bytes originais
+ *     pro UnityLoader — o binário em disco nunca é alterado;
+ *  3. Precache do shell (html/css/js/manifest).
+ * Falhou qualquer coisa => rede normal. O jogo funciona sem este SW.
+ * ==========================================================================*/
+'use strict';
+
+var VERSION = 'astasurf-v1';
+var SHELL_CACHE = VERSION + '-shell';
+var BUILD_CACHE = VERSION + '-build';
+
+var SHELL_FILES = [
+  './',
+  './index.html',
+  './css/app.css',
+  './build-manifest.json',
+  './js/util.js',
+  './js/profiles.js',
+  './js/bridge.js',
+  './js/loader.js',
+  './js/input.js',
+  './js/hud.js',
+  './js/nocoin.js',
+  './js/calibrate.js',
+  './js/settings.js',
+  './js/main.js'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return Promise.all(SHELL_FILES.map(function (u) {
+        return cache.add(new Request(u, { cache: 'reload' })).catch(function () { /* segue sem ele */ });
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k !== SHELL_CACHE && k !== BUILD_CACHE) return caches.delete(k);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('message', function (e) {
+  if (e.data === 'clear-cache') {
+    e.waitUntil(
+      caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      })
+    );
+  }
+});
+
+function isBuildFile(url) {
+  return /\.unityweb(\?.*)?$/.test(url.pathname) || /\.wasm(\?.*)?$/.test(url.pathname) || /\/Build\//.test(url.pathname);
+}
+
+/* Baixa o sidecar .br e devolve os bytes originais decomprimidos. */
+function tryBrotli(request, url) {
+  if (typeof DecompressionStream !== 'function') return Promise.resolve(null);
+  var brUrl = new Request(url.href + '.br', { cache: 'force-cache' });
+  return fetch(brUrl).then(function (brResp) {
+    if (!brResp || !brResp.ok) return null;
+    return brResp.arrayBuffer().then(function (brBuf) {
+      var ds = new DecompressionStream('br');
+      var stream = new Blob([brBuf]).stream().pipeThrough(ds);
+      return new Response(stream).arrayBuffer().then(function (decoded) {
+        return new Response(decoded, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'Content-Length': String(decoded.byteLength),
+            'X-astasurf-encoding': 'br'
+          }
+        });
+      });
+    });
+  }).catch(function () { return null; });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  /* ---- build files: cache-first, senão rede (+brotli sidecar) ---- */
+  if (isBuildFile(url)) {
+    e.respondWith(
+      caches.open(BUILD_CACHE).then(function (cache) {
+        return cache.match(req, { ignoreSearch: false }).then(function (hit) {
+          if (hit) return hit;
+          return tryBrotli(req, url).then(function (brResp) {
+            if (brResp) {
+              var copy = brResp.clone();
+              cache.put(req, copy).catch(function () { /* quota */ });
+              return brResp;
+            }
+            return fetch(req).then(function (resp) {
+              if (resp && resp.ok) cache.put(req, resp.clone()).catch(function () { /* quota */ });
+              return resp;
+            });
+          });
+        });
+      }).catch(function () { return fetch(req); })
+    );
+    return;
+  }
+
+  /* ---- demais same-origin: network-first c/ fallback de cache ---- */
+  e.respondWith(
+    fetch(req).then(function (resp) {
+      if (resp && resp.ok && /\.js$|\.css$|\.json$/.test(url.pathname)) {
+        var c = resp.clone();
+        caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, c).catch(function () {}); }).catch(function () {});
+      }
+      return resp;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || Response.error(); });
+    })
+  );
+});
