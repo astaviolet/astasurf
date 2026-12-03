@@ -149,6 +149,7 @@
             onProgress: function (_inst, fraction) {
               loader.progress = fraction;
               loader.timings.tProgress50 = loader.timings.tProgress50 || (fraction >= 0.5 ? performance.now() : undefined);
+              loader._lastProgressAt = performance.now(); /* watchdog sensato */
               AS.hud.setProgress(fraction);
             },
             /* O loader chama onsuccess(Module) no postRun => Module REAL. */
@@ -171,13 +172,23 @@
           try {
             loader.instance = window.UnityLoader.instantiate('game', jsonUrl, params);
           } catch (e) { reject(e); }
-          /* watchdog: se nem onerror nem onsuccess em 120s, algo travou */
-          setTimeout(function () {
-            if (loader.state === 'loading') {
+          /* Watchdog SENSATO: só desiste se o progresso CONGELAR por 90s
+           * (rede boa e lento é normal em build de ~22MB) ou passar de 15min.
+           * Antes: timeout fixo de 120s abortava loads legítimos em rede fraca. */
+          loader._lastProgressAt = performance.now();
+          var t0Watch = performance.now();
+          var wd = setInterval(function () {
+            if (loader.state !== 'loading') { clearInterval(wd); return; }
+            var now = performance.now();
+            var stalled = now - (loader._lastProgressAt || t0Watch);
+            if (stalled > 90000 || now - t0Watch > 900000) {
+              clearInterval(wd);
               loader.state = 'error';
-              reject(new Error('Carregamento excedeu 120s — verifique a rede/o cache (Configurações → Limpar cache).'));
+              reject(new Error(stalled > 90000
+                ? 'Carregamento travou há 90s (progresso parado) — confira a rede ou tente de novo.'
+                : 'Carregamento passou de 15min — rede muito lenta; tente de novo (o cache ajuda na 2ª vez).'));
             }
-          }, 120000);
+          }, 15000);
         });
       });
     });

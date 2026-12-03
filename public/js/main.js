@@ -26,18 +26,35 @@
     /* No Coin: anexa assim que o Module real chegar */
     AS.bus.on('module:ready', function (e) { AS.nocoin.attach(e.module); });
 
-    /* Service worker (brotli sidecars + cache do build) */
-    var swWanted = AS.profiles.config.swBrotli != null ? AS.profiles.config.swBrotli : AS.profiles.profileDef().swBrotli;
-    if (swWanted && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      /* updateViaCache:'none' => o navegador SEMPRE busca sw.js novo da rede
-       * (furando o max-age=600 do GitHub Pages); update() força a checagem
-       * a cada visita. Combo com o controllerchange do index.html (auto-reload). */
-      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+    /* Service worker (brotli sidecars + cache do build).
+     * IMPORTANTE: o jogo só começa DEPOIS que o SW assume o controle —
+     * assim até a 1ª descarga dos bundles passa pelo sidecar .br
+     * (~22MB em vez de ~54MB no GitHub Pages, que não negocia brotli).
+     * Sem SW / 8s de timeout => começa normal (nunca bloqueia o jogo). */
+    var swReady = (function () {
+      var swWanted = AS.profiles.config.swBrotli != null ? AS.profiles.config.swBrotli : AS.profiles.profileDef().swBrotli;
+      if (!swWanted || !('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return Promise.resolve(false);
+      if (navigator.serviceWorker.controller) return Promise.resolve(true);
+      return navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
         try { if (reg && reg.update) reg.update(); } catch (e) { /* ignore */ }
+        return new Promise(function (resolve) {
+          var done = false;
+          var fin = function (v) { if (!done) { done = true; resolve(v); } };
+          setTimeout(function () { fin(!!navigator.serviceWorker.controller); }, 8000);
+          navigator.serviceWorker.ready.then(function () {
+            if (navigator.serviceWorker.controller) return fin(true);
+            var onChanged = function () {
+              navigator.serviceWorker.removeEventListener('controllerchange', onChanged);
+              fin(!!navigator.serviceWorker.controller);
+            };
+            navigator.serviceWorker.addEventListener('controllerchange', onChanged);
+          }).catch(function () { fin(false); });
+        });
       }).catch(function (e) {
         console.warn('[sw] registro falhou (jogo segue normal, sem compressão):', e);
+        return false;
       });
-    }
+    })();
 
     /* Splash (agora é só tela de progresso — o jogo inicia sozinho) */
     var splash = util.$('#splash');
@@ -84,7 +101,7 @@
         }
       });
     }
-    startGame();
+    swReady.then(function () { startGame(); });
 
     /* esconde splash quando o módulo fica pronto */
     AS.bus.on('module:ready', function () {
