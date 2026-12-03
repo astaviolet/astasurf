@@ -29,8 +29,11 @@
     /* Service worker (brotli sidecars + cache do build) */
     var swWanted = AS.profiles.config.swBrotli != null ? AS.profiles.config.swBrotli : AS.profiles.profileDef().swBrotli;
     if (swWanted && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function () {
-        /* ok */
+      /* updateViaCache:'none' => o navegador SEMPRE busca sw.js novo da rede
+       * (furando o max-age=600 do GitHub Pages); update() força a checagem
+       * a cada visita. Combo com o controllerchange do index.html (auto-reload). */
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        try { if (reg && reg.update) reg.update(); } catch (e) { /* ignore */ }
       }).catch(function (e) {
         console.warn('[sw] registro falhou (jogo segue normal, sem compressão):', e);
       });
