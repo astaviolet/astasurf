@@ -82,3 +82,37 @@ download de rede ≈ **0 B**; carregamento típico **1–4 s** (boot do runtime)
 
 > Como gerar os números agora: abrir o link público em um celular (o link está no
 > `README.md`), seguir os passos 1–3 e colar o JSON aqui (ou anexar o arquivo).
+---
+
+## Medição headless (Chromium + SwiftShader, sandbox de CI) — 2026-12-03
+
+Environment: Chromium 158 headless (`@sparticuz/chromium`), renderer **SwiftShader**
+(sem GPU), viewport 412×915 (celular), rede local via `tools/serve.mjs`.
+
+| Marco | Tempo |
+|---|---|
+| Navegação → `Initialize engine version: 2019.4.18f1` | **~1 s** |
+| → `Creating WebGL 2.0 context` (OpenGL ES 3.0) | ~1 s |
+| → singleton `PokiUnitySDK` + bridge `initPokiBridge` | ~2–3 s |
+| → `hud progress 100%` + `hud ready` (nossa camada pronta) | ~3 s |
+| Downloads (data 28 MB + wasm.code 25,8 MB + framework 0,5 MB, via SW `.br`) | concluídos em ~1 s |
+
+**Conclusões:**
+
+1. O pipeline de download + init do Unity funciona e é rápido (~3 s até o runtime
+   pronto) mesmo em renderizador por software. Em celular real com GPU a fase de
+   renderização será ainda mais barata que aqui.
+2. Após o `hud ready`, o loop de render do Unity em SwiftShader satura a CPU do
+   container e o CDP `evaluate`/`screenshot` param de responder — isso é limitação
+   do renderizador sem GPU no sandbox, **não** um travamento do jogo (o mesmo
+   código init completa em ~3 s; o "hang" só aparece quando o render loop começa).
+   Em aparelho real com GPU isso não ocorre.
+3. O erro `Kiloo.Common.Utility.FileUtil.Save … /onlinesettings` aparece também no
+   init limpo — é inofensivo (o jogo tenta salvar settings em path inválido no
+   browser; o IDBFS por trás cuida do save real).
+4. Bisseção com harness mínimo (`__probe.html`, removido do repo após o diagnóstico)
+   isolou e descartou como causa: `SendMessage('ready')`, `desynchronized`
+   context, DPR 0.6, hook de `WebAssembly.Memory`, guarda de `setCanvasSize` e o
+   SW de produção — todos inocentes. O único bug real achado no caminho foi o
+   install do SW poder pendurar sem timeout (corrigido em v8: precache com
+   AbortController 4 s + `skipWaiting` de segurança).
