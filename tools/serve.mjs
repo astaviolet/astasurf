@@ -110,7 +110,7 @@ async function serveFile(req, res, filePath, stat) {
 
   if (req.method === 'HEAD') {
     headers['Content-Length'] = useBr ? (await fsp.stat(brPath)).size : stat.size;
-    if (useBr) headers['Content-Encoding'] = 'br';
+    if (useBr) { headers['Content-Encoding'] = 'br'; headers['X-astasurf-encoding'] = 'br'; }
     return send(res, 200, headers, null);
   }
 

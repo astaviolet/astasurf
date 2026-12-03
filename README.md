@@ -6,7 +6,17 @@ Ultra Leve (DPR 0.6, antialias off, HUD sem efeitos), transferência Brotli (−
 cronômetro em ms, FPS/frame-time ao vivo, teclas na tela, input 0 delay, modo
 **No Coin** com calibração de memória embutida e seletor de cidade/mapa.
 
-- **Jogar (link público):** https://astaviolet.github.io/astasurf/
+- **Jogar AGORA (preview público do sandbox):** https://8080-i61064lxt0bhf59mzmtvt.e2b.app
+  (abre no celular e jogue; o mesmo app roda em `node tools/serve.mjs` localmente)
+- **Link permanente (GitHub Pages):** `https://astaviolet.github.io/astasurf/` —
+  o token desta sessão não tem permissão de Pages (403 da API). São **1 minuto de
+  ação do dono do repo**: `github.com/astaviolet/astasurf/settings/pages` →
+  *Build and deployment* → Source: **Deploy from a branch** → Branch:
+  **`arena/2618ea49-astasurf`**, pasta **`/ (root)`** → **Save**. Em ~1–2 min o site
+  vai ao ar nesse link (todo o conteúdo já está commitado e íntegro).
+- **Espelho dos binários oficiais:** release
+  [`web-1.94.0-sanfrancisco`](https://github.com/astaviolet/astasurf/releases/tag/web-1.94.0-sanfrancisco)
+  (mesmos arquivos de `public/build/`, hashes idênticos ao manifest).
 - **Versão:** Subway Surfers **1.94.0** (build web standalone oficial mais próximo do
   pedido 1.99.0 — a numeração 1.99.0 é do APK mobile de 2019; não existe build web
   público com ela. Desvio documentado em [`docs/versao.md`](docs/versao.md)) ·

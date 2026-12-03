@@ -77,7 +77,10 @@
         get: function () {
           var cssW = loader.cssSize().w;
           return AS.profiles.effectiveDpr(cssW) || native;
-        }
+        },
+        /* setter no-op: código em strict-mode que atribuir a window.devicePixelRatio
+         * não pode estourar TypeError */
+        set: function () { /* ignora de propósito */ }
       });
     } catch (e) { /* alguns navegadores não permitem; Module.devicePixelRatio ainda vale */ }
     loader._dprOverrideInstalled = 'dpr';
