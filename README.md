@@ -8,12 +8,10 @@ cronômetro em ms, FPS/frame-time ao vivo, teclas na tela, input 0 delay, modo
 
 - **Jogar AGORA (preview público do sandbox):** https://8080-i61064lxt0bhf59mzmtvt.e2b.app
   (abre no celular e jogue; o mesmo app roda em `node tools/serve.mjs` localmente)
-- **Link permanente (GitHub Pages):** `https://astaviolet.github.io/astasurf/` —
-  o token desta sessão não tem permissão de Pages (403 da API). São **1 minuto de
-  ação do dono do repo**: `github.com/astaviolet/astasurf/settings/pages` →
-  *Build and deployment* → Source: **Deploy from a branch** → Branch:
-  **`arena/2618ea49-astasurf`**, pasta **`/ (root)`** → **Save**. Em ~1–2 min o site
-  vai ao ar nesse link (todo o conteúdo já está commitado e íntegro).
+- **Link permanente (GitHub Pages) — NO AR:** https://astaviolet.github.io/astasurf/
+  (deploy a partir de `arena/2618ea49-astasurf`, pasta `/ (root)`; build Pages
+  `built` em 2026-12-03, commit `76ecea3`). Cada push nesta branch republica
+  automaticamente em ~1 min.
 - **Espelho dos binários oficiais:** release
   [`web-1.94.0-sanfrancisco`](https://github.com/astaviolet/astasurf/releases/tag/web-1.94.0-sanfrancisco)
   (mesmos arquivos de `public/build/`, hashes idênticos ao manifest).
