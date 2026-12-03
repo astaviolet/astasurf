@@ -8,6 +8,10 @@
   var AS = window.AS = window.AS || {};
 
   var util = AS.util = {};
+  /* DPR NATIVO do aparelho, capturado no boot (antes de qualquer override).
+   * TODO código da nossa camada deve ler daqui — NUNCA window.devicePixelRatio
+   * depois que o loader.js instala o override (senão recursão => RangeError). */
+  util.nativeDpr = window.devicePixelRatio || 1;
 
   util.$ = function (sel, root) { return (root || document).querySelector(sel); };
   util.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };

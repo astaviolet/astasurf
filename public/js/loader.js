@@ -70,13 +70,19 @@
    * ------------------------------------------------------------------ */
   function installDprOverride() {
     if (loader._dprOverrideInstalled === 'dpr') return;
-    var native = window.devicePixelRatio || 1;
+    var native = util.nativeDpr || 1; /* cache do boot — nunca o getter */
     try {
       Object.defineProperty(window, 'devicePixelRatio', {
         configurable: true,
         get: function () {
-          var cssW = loader.cssSize().w;
-          return AS.profiles.effectiveDpr(cssW) || native;
+          /* guarda de reentrância: effectiveDpr (e qualquer leitura futura)
+           * não pode re-entrar no getter => stack overflow. */
+          if (loader._inDprGet) return util.nativeDpr || 1;
+          loader._inDprGet = true;
+          try {
+            var cssW = loader.cssSize().w;
+            return AS.profiles.effectiveDpr(cssW) || (util.nativeDpr || 1);
+          } finally { loader._inDprGet = false; }
         },
         /* setter no-op: código em strict-mode que atribuir a window.devicePixelRatio
          * não pode estourar TypeError */

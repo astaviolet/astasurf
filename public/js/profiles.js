@@ -144,7 +144,9 @@
     /* DPR efetivo dado o tamanho CSS atual (w em px). */
     effectiveDpr: function (cssW) {
       var cfg = this.config, p = this.profileDef();
-      var native = window.devicePixelRatio || 1;
+      /* NUNCA ler window.devicePixelRatio aqui: o getter do loader.js chama
+       * effectiveDpr => recursão infinita (RangeError). Usa o cache do boot. */
+      var native = (util.nativeDpr != null) ? util.nativeDpr : 1;
       if (cfg.resMode === 'custom') {
         if (!cssW || cssW <= 0) return p.dpr || 1;
         return util.clamp(cfg.customWidth / cssW, 0.25, 4);

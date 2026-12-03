@@ -32,7 +32,7 @@
     var nav = navigator;
     hud.stats.device = {
       ua: nav.userAgent,
-      dpr: window.devicePixelRatio || 1,
+      dpr: util.nativeDpr || 1,
       cores: nav.hardwareConcurrency || null,
       mobile: util.isMobile(),
       memoryMB: nav.deviceMemory || null,
