@@ -13,7 +13,7 @@
 /* ATENÇÃO: ao publicar mudança de shell, subir este número E o ?v= do
  * index.html (js/css) juntos — o index.html usa ?v=N para furar o cache
  * HTTP do GitHub Pages (max-age=600) e o controllerchange recarrega a página. */
-var VERSION = 'astasurf-v8';
+var VERSION = 'astasurf-v9';
 var SHELL_CACHE = VERSION + '-shell';
 var BUILD_CACHE = VERSION + '-build';
 

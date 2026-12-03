@@ -108,9 +108,43 @@
       if (splash) setTimeout(function () { splash.classList.add('gone'); }, 250);
     });
 
+    /* ---- OOM do wasm: o aparelho não conseguiu reservar o heap do build ----
+     * "RangeError: WebAssembly.Memory(): could not allocate memory" não é bug
+     * do site: o Chrome do aparelho não reservou os 352MB (TOTAL_MEMORY) de uma
+     * vez. Não é overlay de diagnóstico — é degrau automático: grava um heap
+     * menor em localStorage (lido pelo loader.js no próximo load) e recarrega
+     * sozinho. O heap cresce sob demanda depois (wasmMemory.grow), então começar
+     * menor é seguro. Quando um degrau funciona, ele fica "grudento" no aparelho. */
+    var oomRetrying = false;
+    function isWasmOom(err) {
+      if (!err) return false;
+      var msg = String(err.message || '');
+      return /could not allocate memory/i.test(msg) ||
+             (err.name === 'RangeError' && /out of memory/i.test(msg));
+    }
+    function handleWasmOom() {
+      if (oomRetrying) return;
+      oomRetrying = true;
+      var LADDER = [268435456, 201326592, 134217728]; /* 256 / 192 / 128 MB */
+      var cur = util.storage.get('astasurf.memLimit.v1', 369098752) | 0;
+      var next = 0;
+      for (var i = 0; i < LADDER.length; i++) { if (LADDER[i] < cur) { next = LADDER[i]; break; } }
+      if (!next) {
+        util.toast('Seu aparelho não tem memória suficiente para este jogo — mesmo com o heap no mínimo (128MB). Feche outros apps e recarregue a página.', 12000);
+        return;
+      }
+      util.storage.set('astasurf.memLimit.v1', next);
+      util.toast('Falta memória RAM para o jogo — reiniciando com heap de ' + Math.round(next / 1048576) + 'MB…', 6000);
+      setTimeout(function () { location.reload(); }, 1500);
+    }
+
     /* erros globais => diagnóstico com stack completa (overlay + export) */
     window.addEventListener('error', function (e) {
       var err = e.error || {};
+      if (isWasmOom(err) || isWasmOom({ name: '', message: e.message || '' })) {
+        handleWasmOom(); /* não vira overlay: é o caminho de recuperação */
+        return;
+      }
       util.reportError({
         msg: e.message || 'erro', name: err.name || 'Error', stack: err.stack,
         file: e.filename, line: e.lineno, col: e.colno

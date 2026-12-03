@@ -118,3 +118,34 @@ Tempo estimado de primeiro load (21.8 MB): ~18 s em 10 Mbps (4G congestionado),
    (transferência comprimida) e os tempos por arquivo.
 
 Números estruturais (independentes de aparelho) estão em `docs/medicoes.md`.
+## Escada automática de heap (anti-OOM em aparelho fraco) — v9
+
+O build 1.94.0 pede **352 MB de heap wasm de uma vez** (`TOTAL_MEMORY` no json).
+Em aparelhos com pouca RAM o Chrome falha com
+`RangeError: WebAssembly.Memory(): could not allocate memory`.
+
+Como resolvemos **sem tocar em binário**: o framework oficial lê
+`Module["TOTAL_MEMORY"]` e o `UnityLoader` só preenche chaves **AUSENTES** do
+json — então a nossa camada pode definir um valor menor em `params.Module`
+(com prioridade). É seguro reduzir porque o heap **cresce sob demanda**
+(`wasmMemory.grow` + `enlargeMemory` no framework): começar menor só adia a
+expansão, que é incremental e cabe onde a reserva única de 352 MB não cabe.
+
+Mecânica (auto-recuperação, sem ação do usuário):
+
+1. 1º load sem override → heap de 352 MB (json).
+2. Se estourar OOM: `main.js` grava o próximo degrau em
+   `localStorage['astasurf.memLimit.v1']` — **256 MB → 192 MB → 128 MB** — e
+   recarrega sozinho com toast explicando.
+3. O degrau que funcionar fica **grudento** no aparelho (próximos loads já
+   abrem direto nele). Se 128 MB também falhar, mostra orientação final
+   (fechar apps / reiniciar).
+4. `?mem=<bytes>` força um valor pontual (diagnóstico): ex. `?mem=268435456`.
+
+Validado headless (Chromium+SwiftShader): engine inicializa com 256/192/128 MB;
+simulação de OOM no 1º load → recovery automático → engine OK no 2º load com
+heap de 256 MB.
+
+> Observação: heap menor não significa jogo mais lento — significa menos
+> pressão de memória no aparelho (menos stutter/GC). O jogo expande conforme
+> usa, até o teto que o aparelho permitir.

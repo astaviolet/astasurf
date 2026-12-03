@@ -188,6 +188,20 @@
       var base = city.baseUrl; /* ex.: build/sanfrancisco/ */
       var jsonUrl = base + city.json; /* contém /Build/ => progresso do loader funciona */
 
+      /* ---- heap menor em aparelhos fracos (anti-OOM) ----
+       * O build pede 352MB de uma vez (TOTAL_MEMORY no json). Em celular com
+       * pouca RAM o Chrome responde "RangeError: WebAssembly.Memory(): could
+       * not allocate memory". O framework LÊ Module["TOTAL_MEMORY"] e o
+       * UnityLoader só preenche chaves AUSENTES do json => definir aqui tem
+       * prioridade, sem tocar em binário. É seguro reduzir: o heap cresce sob
+       * demanda (wasmMemory.grow/enlargeMemory no framework). O degrau é
+       * gravado pelo handler de OOM (main.js) em localStorage; ?mem=N força
+       * um valor pontual (teste/diagnóstico). */
+      var memLimit = util.storage.get('astasurf.memLimit.v1', 0) | 0;
+      var qmem = parseInt(util.query().mem, 10);
+      if (qmem > 0) memLimit = qmem;
+      if (memLimit > 0) console.info('[astasurf] heap reduzido p/ ' + Math.round(memLimit / 1048576) + 'MB');
+
       return util.loadScript(base + 'UnityLoader.2019.2.js').then(function () {
         loader._scriptLoaded = true;
         installMy4399Bypass();
@@ -232,6 +246,8 @@
               }
             }
           };
+          /* heap reduzido (aparelhos fracos): só quando há degrau ativo */
+          if (memLimit > 0) params.Module.TOTAL_MEMORY = memLimit;
           try {
             loader.instance = window.UnityLoader.instantiate('game', jsonUrl, params);
             /* o bridge limpo (initPokiBridge) usa esse global p/ SendMessage —
