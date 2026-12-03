@@ -69,6 +69,25 @@
    * Module.devicePixelRatio (JS_SystemInfo_GetPreferredDevicePixelRatio).
    * ------------------------------------------------------------------ */
   /* ------------------------------------------------------------------
+   * Timer da fase pós-download: "100% — iniciando o jogo… 1min 23s".
+   * Compilação do wasm (25MB) + init do Unity rodam SEM eventos de
+   * progresso; em celular fraco levam de 1 a 10+ minutos. Sem este timer
+   * o usuário vê "100%" parado e acha que travou (reproduzido em teste).
+   * ------------------------------------------------------------------ */
+  function startPhaseTimer() {
+    var t0 = performance.now();
+    loader._phaseTimer = setInterval(function () {
+      if (loader.state !== 'loading') { clearInterval(loader._phaseTimer); loader._phaseTimer = 0; return; }
+      var s = Math.round((performance.now() - t0) / 1000);
+      var node = util.$('#splash-progress');
+      if (node) {
+        node.textContent = '100% — iniciando o jogo (compilando wasm + assets, é normal demorar)… ' +
+          (s >= 60 ? Math.floor(s / 60) + 'min ' + (s % 60) + 's' : s + 's');
+      }
+    }, 1000);
+  }
+
+  /* ------------------------------------------------------------------
    * Bypass do wrapper do portal 4399.
    * O UnityLoader.2019.2.js deste espelho foi MODIFICADO pelo 4399: na linha
    * que instala a entrada real do framework (UnityLoader[<md5>] = UnityModule)
@@ -191,6 +210,10 @@
               loader.timings.tProgress50 = loader.timings.tProgress50 || (fraction >= 0.5 ? performance.now() : undefined);
               loader._lastProgressAt = performance.now(); /* watchdog sensato */
               AS.hud.setProgress(fraction);
+              /* 100% baixado => fase silenciosa (compilar wasm + init Unity)
+               * que em celular fraco leva MINUTOS: mostra tempo decorrido
+               * para o usuário saber que está vivo, e não "travado". */
+              if (fraction >= 1 && !loader._phaseTimer) startPhaseTimer();
             },
             /* O loader chama onsuccess(Module) no postRun => Module REAL. */
             onsuccess: function (mod) { loader.onModule(mod); resolve(mod); },
@@ -215,21 +238,28 @@
              * é o mesmo nome que o host original expõe */
             window.unityGame = loader.instance;
           } catch (e) { reject(e); }
-          /* Watchdog SENSATO: só desiste se o progresso CONGELAR por 90s
-           * (rede boa e lento é normal em build de ~22MB) ou passar de 15min.
-           * Antes: timeout fixo de 120s abortava loads legítimos em rede fraca. */
+          /* Watchdog SENSATO por fase:
+           * - download: desiste se o progresso congelar por 90s;
+           * - pós-100% (compilar wasm + init Unity, sem eventos de progresso):
+           *   janela de 10min parado / 25min total — em celular fraco essa
+           *   fase leva MINUTOS e NÃO é travamento (reproduzido em teste). */
           loader._lastProgressAt = performance.now();
           var t0Watch = performance.now();
           var wd = setInterval(function () {
             if (loader.state !== 'loading') { clearInterval(wd); return; }
             var now = performance.now();
             var stalled = now - (loader._lastProgressAt || t0Watch);
-            if (stalled > 90000 || now - t0Watch > 900000) {
+            var done = (loader.progress || 0) >= 0.999;
+            var stallLimit = done ? 600000 : 90000;
+            var capLimit = done ? 1500000 : 900000;
+            if (stalled > stallLimit || now - t0Watch > capLimit) {
               clearInterval(wd);
               loader.state = 'error';
-              reject(new Error(stalled > 90000
-                ? 'Carregamento travou há 90s (progresso parado) — confira a rede ou tente de novo.'
-                : 'Carregamento passou de 15min — rede muito lenta; tente de novo (o cache ajuda na 2ª vez).'));
+              reject(new Error(stalled > stallLimit
+                ? (done
+                  ? 'Iniciação do jogo parada há 10min depois do download — pode ser memória insuficiente do aparelho (o jogo reserva 352MB de heap). Tente de novo / feche outras abas.'
+                  : 'Carregamento travou há 90s (progresso parado) — confira a rede ou tente de novo.')
+                : 'Carregamento passou de 25min — tente de novo (o cache ajuda na 2ª vez).'));
             }
           }, 15000);
         });

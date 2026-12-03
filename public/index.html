@@ -13,7 +13,7 @@
      * VERSION do sw.js sobem juntos a cada publish. */
     (function () {
       if (!('serviceWorker' in navigator)) return;
-      var V = '6';
+      var V = '7';
       var had = !!navigator.serviceWorker.controller;
       try {
         navigator.serviceWorker.addEventListener('controllerchange', function () {
@@ -52,7 +52,7 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
-  <link rel="stylesheet" href="css/app.css?v=6">
+  <link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
   <div id="app">
@@ -106,7 +106,7 @@
         <div id="splash-progress" class="muted small" style="margin-top:10px;min-height:16px"></div>
         <div id="splash-error" class="err-text"></div>
         <div class="foot muted small">
-          <b>astasurf v6</b> · se isto não aparecer, seu navegador ainda serve cache velho → abra em aba anônima.<br>
+          <b>astasurf v7</b> · se isto não aparecer, seu navegador ainda serve cache velho → abra em aba anônima.<br>
           Subway Surfers © SYBO Games / Kiloo Games — projeto de fã sem afiliação.
           Binários originais intactos; modificação 100% na camada JS/CSS.
           Proveniência: <code>docs/versao.md</code>.
@@ -120,15 +120,15 @@
   </div>
 
   <!-- camada de mod (código nosso, em ordem de dependência) -->
-  <script src="js/util.js?v=6"></script>
-  <script src="js/profiles.js?v=6"></script>
-  <script src="js/bridge.js?v=6"></script>
-  <script src="js/loader.js?v=6"></script>
-  <script src="js/input.js?v=6"></script>
-  <script src="js/hud.js?v=6"></script>
-  <script src="js/nocoin.js?v=6"></script>
-  <script src="js/calibrate.js?v=6"></script>
-  <script src="js/settings.js?v=6"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/util.js?v=7"></script>
+  <script src="js/profiles.js?v=7"></script>
+  <script src="js/bridge.js?v=7"></script>
+  <script src="js/loader.js?v=7"></script>
+  <script src="js/input.js?v=7"></script>
+  <script src="js/hud.js?v=7"></script>
+  <script src="js/nocoin.js?v=7"></script>
+  <script src="js/calibrate.js?v=7"></script>
+  <script src="js/settings.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>
