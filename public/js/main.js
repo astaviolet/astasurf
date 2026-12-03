@@ -90,9 +90,21 @@
       if (splash) setTimeout(function () { splash.classList.add('gone'); }, 250);
     });
 
-    /* erros globais viram toast (nunca tela branca silenciosa) */
+    /* erros globais => diagnóstico com stack completa (overlay + export) */
     window.addEventListener('error', function (e) {
-      if (e && e.message) console.error('[global]', e.message);
+      var err = e.error || {};
+      util.reportError({
+        msg: e.message || 'erro', name: err.name || 'Error', stack: err.stack,
+        file: e.filename, line: e.lineno, col: e.colno
+      });
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e.reason;
+      util.reportError({
+        msg: (r && r.message) || String(r),
+        name: (r && r.name) || 'UnhandledRejection',
+        stack: (r && r.stack) || ''
+      });
     });
 
     /* esconder/mostrar teclas na tela conforme config */

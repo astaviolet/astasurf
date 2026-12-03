@@ -119,4 +119,83 @@
       }
     }
   };
+
+  /* --------------------- diagnóstico de crash (capture global) ----------
+   * Todo erro não-capturado (incl. RangeError "Maximum call stack size
+   * exceeded") vira um registro com stack completa + overlay com botão
+   * Copiar — o usuário manda o texto e a causa exata (arquivo:linha) vem
+   * junto. Os registros também saem no export de medições (hud.exportStats).
+   * -------------------------------------------------------------------- */
+  var diag = util.errors = [];
+  var diagOverlay = null, diagBody = null, diagQueue = [];
+
+  function diagEnsureOverlay() {
+    if (diagOverlay || !document.body) return;
+    diagOverlay = document.createElement('div');
+    diagOverlay.id = 'diag-overlay';
+    diagOverlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(12,10,14,.97);color:#ffd9d9;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:14px;overflow:auto;-webkit-overflow-scrolling:touch';
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;position:sticky;top:0;background:rgba(12,10,14,.97);padding-bottom:8px';
+    var mk = function (label, bg, fn) {
+      var b = document.createElement('button');
+      b.textContent = label;
+      b.style.cssText = 'flex:1;padding:10px;border:0;border-radius:10px;background:' + bg + ';color:#111;font-weight:700;font-size:14px';
+      b.addEventListener('click', fn);
+      return b;
+    };
+    head.appendChild(mk('📋 Copiar', '#ffd23e', function () {
+      var text = diagBody ? diagBody.textContent : '';
+      var done = function () { if (util.toast) util.toast('Diagnóstico copiado — cola no chat!', 2600); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      } catch (e) { fallbackCopy(text); done(); }
+    }));
+    head.appendChild(mk('Fechar', '#8a8a92', function () { diagOverlay.style.display = 'none'; }));
+    diagBody = document.createElement('pre');
+    diagBody.style.cssText = 'white-space:pre-wrap;word-break:break-word;margin:0';
+    diagOverlay.appendChild(head);
+    diagOverlay.appendChild(diagBody);
+    document.body.appendChild(diagOverlay);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    } catch (e) { /* usuário pode selecionar manualmente no overlay */ }
+  }
+
+  util.reportError = function (info) {
+    var rec = {
+      t: new Date().toISOString(),
+      name: info.name || 'Error',
+      msg: String(info.msg || 'erro desconhecido'),
+      file: info.file || '',
+      line: info.line || 0,
+      col: info.col || 0,
+      stack: String(info.stack || '').split('\n').slice(0, 14).join('\n'),
+      ua: navigator.userAgent,
+      url: location.href
+    };
+    diag.push(rec);
+    if (diag.length > 30) diag.shift();
+    console.error('[diag]', rec.name + ': ' + rec.msg, rec.file + ':' + rec.line, rec.stack);
+    if (diagQueue.length === 0) diagQueue = diag.slice();
+    diagEnsureOverlay();
+    if (diagBody) {
+      diagBody.textContent = diagQueue.map(function (r, i) {
+        return '─ erro ' + (i + 1) + ' ─\n' + r.name + ': ' + r.msg +
+          (r.file ? '\nem ' + r.file + ':' + r.line + ':' + r.col : '') +
+          (r.stack ? '\n' + r.stack : '') + '\n';
+      }).join('\n') + '\nUA: ' + rec.ua + '\nURL: ' + rec.url;
+    }
+    if (diagOverlay) diagOverlay.style.display = 'block';
+  };
 })();

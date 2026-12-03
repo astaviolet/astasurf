@@ -182,7 +182,8 @@
       load: hud.stats.load,
       nocoin: AS.nocoin ? AS.nocoin.status() : null,
       fps: hud.stats.fps,
-      runs: hud.stats.runs
+      runs: hud.stats.runs,
+      errors: util.errors
     }, null, 2);
   };
 })();

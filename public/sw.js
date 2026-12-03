@@ -10,7 +10,7 @@
  * ==========================================================================*/
 'use strict';
 
-var VERSION = 'astasurf-v1';
+var VERSION = 'astasurf-v2'; /* v2: descarta caches possivelmente corrompidos do v1 */
 var SHELL_CACHE = VERSION + '-shell';
 var BUILD_CACHE = VERSION + '-build';
 
@@ -107,7 +107,9 @@ self.addEventListener('fetch', function (e) {
               return brResp;
             }
             return fetch(req).then(function (resp) {
-              if (resp && resp.ok) cache.put(req, resp.clone()).catch(function () { /* quota */ });
+              /* nunca cachear página de erro/HTML como se fosse o binário */
+              var ct = (resp && resp.headers && resp.headers.get('Content-Type')) || '';
+              if (resp && resp.ok && !/text\/html/i.test(ct)) cache.put(req, resp.clone()).catch(function () { /* quota */ });
               return resp;
             });
           });
