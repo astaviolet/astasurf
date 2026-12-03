@@ -68,6 +68,39 @@
    * window.devicePixelRatio em alguns caminhos e o jogo lê
    * Module.devicePixelRatio (JS_SystemInfo_GetPreferredDevicePixelRatio).
    * ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+   * Bypass do wrapper do portal 4399.
+   * O UnityLoader.2019.2.js deste espelho foi MODIFICADO pelo 4399: na linha
+   * que instala a entrada real do framework (UnityLoader[<md5>] = UnityModule)
+   * eles colocaram o SEU global my4399UnityModule — uma fábrica com o
+   * framework remexido + 878KB de ads/telemetria do portal (fica em 4399.js,
+   * que nós NÃO carregamos de propósito). Sem esse global: ReferenceError e
+   * o jogo nunca inicializa (reproduzido em headless Chromium).
+   * Solução 100% na nossa camada (nenhum byte do build é tocado):
+   * definimos my4399UnityModule como um getter que devolve um wrapper
+   * transparente chamando a fábrica REAL — o global UnityModule, definido
+   * quando o blob do framework oficial é avaliado. O jogo roda sem o
+   * código do 4399 (sem ads, sem conexões de terceiros).
+   * ------------------------------------------------------------------ */
+  function installMy4399Bypass() {
+    if (loader._my4399Bypass) return;
+    loader._my4399Bypass = true;
+    try {
+      Object.defineProperty(window, 'my4399UnityModule', {
+        configurable: true,
+        get: function () {
+          return function (inst) {
+            if (typeof window.UnityModule !== 'function') {
+              throw new Error('bypass 4399: global UnityModule (framework real) não encontrado');
+            }
+            return window.UnityModule(inst);
+          };
+        },
+        set: function () { /* no-op */ }
+      });
+    } catch (e) { console.warn('[4399 bypass] falha ao instalar:', e); }
+  }
+
   function installDprOverride() {
     if (loader._dprOverrideInstalled === 'dpr') return;
     var native = util.nativeDpr || 1; /* cache do boot — nunca o getter */
@@ -138,6 +171,7 @@
 
       return util.loadScript(base + 'UnityLoader.2019.2.js').then(function () {
         loader._scriptLoaded = true;
+        installMy4399Bypass();
         return new Promise(function (resolve, reject) {
           var params = {
             /* Destrava mobile: o compatibilityCheck padrão bloqueia com popup. */
@@ -177,6 +211,9 @@
           };
           try {
             loader.instance = window.UnityLoader.instantiate('game', jsonUrl, params);
+            /* o bridge limpo (initPokiBridge) usa esse global p/ SendMessage —
+             * é o mesmo nome que o host original expõe */
+            window.unityGame = loader.instance;
           } catch (e) { reject(e); }
           /* Watchdog SENSATO: só desiste se o progresso CONGELAR por 90s
            * (rede boa e lento é normal em build de ~22MB) ou passar de 15min.

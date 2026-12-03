@@ -13,7 +13,7 @@
 /* ATENÇÃO: ao publicar mudança de shell, subir este número E o ?v= do
  * index.html (js/css) juntos — o index.html usa ?v=N para furar o cache
  * HTTP do GitHub Pages (max-age=600) e o controllerchange recarrega a página. */
-var VERSION = 'astasurf-v4';
+var VERSION = 'astasurf-v5';
 var SHELL_CACHE = VERSION + '-shell';
 var BUILD_CACHE = VERSION + '-build';
 
@@ -51,6 +51,14 @@ self.addEventListener('activate', function (e) {
         if (k !== SHELL_CACHE && k !== BUILD_CACHE) return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
+      .then(function () {
+        /* avisa as páginas abertas: "sou novos, recarreguem com ?v=N" */
+        return self.clients.matchAll({ type: 'window' }).then(function (cs) {
+          cs.forEach(function (c) {
+            try { c.postMessage({ type: 'astasurf-sw-updated', version: VERSION }); } catch (err) { /* ignore */ }
+          });
+        });
+      })
   );
 });
 

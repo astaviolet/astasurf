@@ -76,7 +76,9 @@
         try { data = JSON.parse(payload); } catch (e) { /* payload não-JSON */ }
         bus.emit('run:custom', { noun: noun, verb: verb, json: data, raw: payload });
       }
-      return undefined;
+      /* o PokiSDK original devolve Promise nos métodos — o glue pode dar
+       * .then() em cima; devolver undefined causaria TypeError. */
+      return Promise.resolve();
     };
   }
 
@@ -91,9 +93,46 @@
   window.PokiSDK = stub;
 
   /* O framework também chama window.commercialBreak()/window.rewardedBreak() */
-  window.commercialBreak = function () { logEvent('commercialBreak', []); };
-  window.rewardedBreak = function () { logEvent('rewardedBreak', []); };
+  window.commercialBreak = function () { logEvent('commercialBreak', []); return Promise.resolve(); };
+  window.rewardedBreak = function () { logEvent('rewardedBreak', []); return Promise.resolve(); };
 
-  /* initPokiBridge é definido pelo próprio framework; se ele tentar chamar
-   * algo em PokiSDK durante a inicialização, o stub já responde. */
+  /* ---------------- initPokiBridge (clean-room) ----------------
+   * Reproduzido em headless Chromium: o glue real do framework tem o export
+   * _JS_PokiSDK_initPokiBridge(name) => window.initPokiBridge(name); sem esse
+   * global o jogo morre com TypeError antes de chegar ao menu.
+   * O host original (Poki/4399) respondia SendMessage(name, "ready") no
+   * GameObject registrado e remarcava commercialBreak/rewardedBreak p/ enviar
+   * "…Completed" depois do anúncio. Aqui é igual SEM anúncio: os "breaks"
+   * resolvem na hora; o "ready" tem retry até a instância aceitar SendMessage.
+   * ---------------------------------------------------------------- */
+  window.initPokiBridge = function (goName) {
+    window.pokiReady = true;
+    logEvent('initPokiBridge', [String(goName)]);
+    var send = function (msg, value) {
+      try {
+        var inst = window.unityGame || (window.AS && window.AS.loader && window.AS.loader.instance);
+        if (inst && typeof inst.SendMessage === 'function') {
+          if (value == null) inst.SendMessage(String(goName), String(msg));
+          else inst.SendMessage(String(goName), String(msg), String(value));
+          return true;
+        }
+      } catch (e) { /* instância ainda não pronta — tenta de novo */ }
+      return false;
+    };
+    window.commercialBreak = function () {
+      logEvent('commercialBreak', []);
+      send('commercialBreakCompleted');
+      return Promise.resolve();
+    };
+    window.rewardedBreak = function () {
+      logEvent('rewardedBreak', []);
+      send('rewardedBreakCompleted', true);
+      return Promise.resolve();
+    };
+    var tries = 0;
+    (function tryReady() {
+      if (send('ready')) return;
+      if (++tries <= 40) setTimeout(tryReady, 500); /* até ~20s */
+    })();
+  };
 })();
