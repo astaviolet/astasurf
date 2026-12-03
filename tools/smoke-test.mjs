@@ -56,7 +56,9 @@ console.log('\n== 4. shell (index.html ↔ assets)');
 const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
 const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith('http') && !u.startsWith('#'));
 for (const ref of refs) {
-  const p = path.join(ROOT, 'public', ref);
+  const clean = ref.split('?')[0].split('#')[0]; /* ignora cache-busting ?v=N */
+  if (!clean) continue;
+  const p = path.join(ROOT, 'public', clean);
   if (fs.existsSync(p)) ok(ref); else bad('referência quebrada: ' + ref);
 }
 
