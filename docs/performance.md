@@ -8,7 +8,7 @@
 Escolha em ⚙ → *Perfil de performance* (no celular, o padrão é **Ultra Leve**
 autodetectado; no desktop, *Balanceado*).
 
-| Ajuste | `ultra_leve` (padrão mobile) | `balanceado` | `bonito` |
+| Ajuste | `ultra_leve` (**padrão em qualquer aparelho**) | `balanceado` | `bonito` |
 |---|---|---|---|
 | DPR interno | **0.6** (teto 0.75) | 1.0 | nativo (teto 2.0) |
 | Pixels renderizados vs. 1.0 | **−64%** | −0% | +300% (retina) |

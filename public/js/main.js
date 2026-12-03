@@ -36,11 +36,9 @@
       });
     }
 
-    /* Splash */
+    /* Splash (agora é só tela de progresso — o jogo inicia sozinho) */
     var splash = util.$('#splash');
-    var playBtn = util.$('#btn-play');
     var splashInfo = util.$('#splash-info');
-    var chipsWrap = util.$('#splash-profiles');
 
     AS.loader.loadManifest().then(function (man) {
       var c = man.cities[AS.profiles.config.city] || man.cities[man.defaultCity] || {};
@@ -55,35 +53,35 @@
       }
     }).catch(function () { /* manifest opcional no splash */ });
 
-    /* chips de perfil no splash */
-    if (chipsWrap) {
-      AS.profiles.order.forEach(function (k) {
-        var b = document.createElement('button');
-        b.className = 'chip' + (AS.profiles.config.profile === k ? ' on' : '');
-        b.textContent = AS.profiles.list[k].label;
-        b.addEventListener('click', function () {
-          AS.profiles.set('profile', k);
-          util.$$('.chip', chipsWrap).forEach(function (x) { x.classList.toggle('on', x === b); });
-          if (AS.loader.state === 'ready') AS.loader.applyProfileRuntime();
+    /* Início automático do build oficial — sem tela de "JOGAR".
+     * (O gesto do usuário era só um unlock de áudio; o emscripten/Unity
+     * destrava o AudioContext no primeiro toque durante o gameplay.) */
+    function startGame() {
+      var errBox = util.$('#splash-error');
+      if (errBox) errBox.textContent = '';
+      if (splash) splash.classList.remove('gone');
+      AS.loader.loadCity(AS.profiles.config.city).catch(function (err) {
+        console.error(err);
+        util.reportError({
+          msg: 'falha ao carregar o jogo: ' + ((err && err.message) || err),
+          name: (err && err.name) || 'Error',
+          stack: (err && err.stack) || ''
         });
-        chipsWrap.appendChild(b);
+        util.toast((err && err.message) || String(err), 8000);
+        if (errBox) {
+          errBox.textContent = '';
+          var m = document.createElement('div');
+          m.textContent = String((err && err.message) || err);
+          var b = document.createElement('button');
+          b.textContent = 'Tentar de novo';
+          b.style.cssText = 'margin-top:10px;padding:10px 22px;border:0;border-radius:10px;background:#ffd23e;color:#111;font-weight:700;font-size:15px';
+          b.addEventListener('click', startGame);
+          errBox.appendChild(m);
+          errBox.appendChild(b);
+        }
       });
     }
-
-    if (playBtn) {
-      playBtn.addEventListener('click', function () {
-        playBtn.disabled = true;
-        playBtn.textContent = 'Carregando…';
-        AS.loader.loadCity(AS.profiles.config.city).catch(function (err) {
-          console.error(err);
-          playBtn.disabled = false;
-          playBtn.textContent = 'JOGAR';
-          util.toast(err.message || String(err), 8000);
-          var info = util.$('#splash-error');
-          if (info) info.textContent = String(err.message || err);
-        });
-      });
-    }
+    startGame();
 
     /* esconde splash quando o módulo fica pronto */
     AS.bus.on('module:ready', function () {

@@ -90,7 +90,7 @@
       /* merge defensivo de campos extras salvos (nocoin.coinAddr etc.) */
       if (saved._extra) for (var e in saved._extra) cfg._extra = cfg._extra || {}, cfg._extra[e] = saved._extra[e];
       if (!cfg.profile || !PROFILES[cfg.profile]) {
-        cfg.profile = util.isMobile() ? 'ultra_leve' : 'balanceado';
+        cfg.profile = 'ultra_leve'; /* padrão em qualquer aparelho (pedido do dono) */
       }
       this.config = cfg;
       this.applyBodyClasses();
