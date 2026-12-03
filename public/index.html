@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="description" content="astasurf — Subway Surfers web (build oficial Kiloo intacto) com camada de mod: perfis de performance p/ celular fraco, cronômetro em ms, No Coin, teclas na tela.">
+  <title>astasurf — Subway Surfers</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <!-- palco do jogo: o UnityLoader injeta o canvas aqui (container #game) -->
+    <div id="stage">
+      <div id="game"></div>
+    </div>
+
+    <!-- HUD da nossa camada (por cima do canvas, pointer-events seletivo) -->
+    <div id="hud">
+      <div id="hud-top">
+        <div id="timer-box">
+          <span id="timer-val">0.000</span><span class="unit">s</span>
+          <span id="run-state"></span>
+        </div>
+        <div id="fps-box"><span id="fps-val">--</span> fps · <span id="ft-val">--</span> ms</div>
+      </div>
+
+      <div id="hud-progress">
+        <div id="progress-track"><div id="progress-bar"></div></div>
+        <div id="progress-text">0%</div>
+      </div>
+
+      <div id="keys" aria-label="teclas na tela">
+        <div class="key-pad">
+          <button data-key="up" class="key k-up" aria-label="pular/cima">▲</button>
+          <button data-key="left" class="key k-left" aria-label="esquerda">◀</button>
+          <button data-key="down" class="key k-down" aria-label="rolar/baixo">▼</button>
+          <button data-key="right" class="key k-right" aria-label="direita">▶</button>
+        </div>
+        <div class="key-side">
+          <button data-key="jump" class="key k-jump" aria-label="space">⤒<span>SPACE</span></button>
+          <button data-key="pause" class="key k-pause" aria-label="esc/pausa">⏸<span>ESC</span></button>
+        </div>
+      </div>
+
+      <div id="hud-bottom">
+        <button id="btn-restart" title="Restart (R)">↻</button>
+        <button id="btn-hud" title="Esconder HUD (H)">HUD</button>
+        <button id="btn-fullscreen" title="Tela cheia">⛶</button>
+        <button id="btn-settings" title="Configurações">⚙</button>
+      </div>
+    </div>
+
+    <!-- splash inicial -->
+    <div id="splash">
+      <div class="splash-inner">
+        <div class="brand">ASTASURF</div>
+        <div class="sub">Subway Surfers · build web oficial · camada de mod</div>
+        <div id="splash-info" class="muted">carregando o jogo…</div>
+        <div id="splash-progress" class="muted small" style="margin-top:10px;min-height:16px"></div>
+        <div id="splash-error" class="err-text"></div>
+        <div class="foot muted small">
+          Subway Surfers © SYBO Games / Kiloo Games — projeto de fã sem afiliação.
+          Binários originais intactos; modificação 100% na camada JS/CSS.
+          Proveniência: <code>docs/versao.md</code>.
+        </div>
+      </div>
+    </div>
+
+    <!-- containers dinâmicos -->
+    <div id="settings"></div>
+    <div id="calibrate"></div>
+  </div>
+
+  <!-- camada de mod (código nosso, em ordem de dependência) -->
+  <script src="js/util.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/nocoin.js"></script>
+  <script src="js/calibrate.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

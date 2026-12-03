@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03",
+  "defaultCity": "sanfrancisco",
+  "product": {
+    "name": "Subway Surfers",
+    "companyName": "Kiloo Games",
+    "productName": "Subway Surfers",
+    "rights": "© SYBO Games ApS / Kiloo Games. Projeto de fã sem afiliação. Binários originais intactos em public/build/ — toda modificação vive na camada JS/CSS (public/js, public/css).",
+    "requestedVersion": "1.99.0 — numeração do APK MOBILE de 2019 (World Tour Venice). NÃO existe build web público com productVersion 1.99.0.",
+    "shippedVersion": "1.94.0 — build web standalone oficial mais próximo (mesma numeração comunitária 1.9x). Desvio documentado em docs/versao.md."
+  },
+  "cities": {
+    "sanfrancisco": {
+      "label": "San Francisco",
+      "status": "present",
+      "productVersion": "1.94.0",
+      "unity": "2019.4.18f1",
+      "baseUrl": "build/sanfrancisco/",
+      "json": "Build/SanFrancisco.json",
+      "totalBytes": 54504594,
+      "cachedDecompressedFileSizes": {
+        "SanFrancisco.asm.code.unityweb": 9077143,
+        "SanFrancisco.asm.framework.unityweb": 86369,
+        "SanFrancisco.asm.memory.unityweb": 951447,
+        "SanFrancisco.data.unityweb": 18323917,
+        "SanFrancisco.wasm.code.unityweb": 7279617,
+        "SanFrancisco.wasm.framework.unityweb": 90693
+      },
+      "files": {
+        "Build/SanFrancisco.json": { "size": 673, "sha256": "b2c2f9b5f3f2f6f3e0536d5eae3393d7bf37ed8c4af267820e472083fef19f2a" },
+        "Build/SanFrancisco.data.unityweb": { "size": 27979216, "sha256": "f76c327c4d0c76aabeddc4ad28b4a73d32a9682ccc17ceec7c087a2e23840fc2" },
+        "Build/SanFrancisco.wasm.code.unityweb": { "size": 25765359, "sha256": "7acb0ed25fa83d2542d73535381a93f3328d61fab037d10567bcab129c385142" },
+        "Build/SanFrancisco.wasm.framework.unityweb": { "size": 521663, "sha256": "8c580b1026299b5d255150f456e747dfda4c62d77fd24f56dae1feb357502522" },
+        "UnityLoader.2019.2.js": { "size": 237683, "sha256": "0b76f0b4ff9b9219a78b251acd18de8ccfbad72eda1911b890188b926913d402" },
+        "4399.js": { "size": 878816, "sha256": "25f9532ecc9435b3757ed86b54dba2c808637fe9db6f1e8c1dd0beecfbadfba8" },
+        "unity.js": { "size": 45493, "sha256": "fb8ed462d34b50c4cc24d3e728dbd5ad6315c94144d5933491503333e911840a" },
+        "master-loader.js": { "size": 1040, "sha256": "738e97388b803b75681a89a98a024b6f08ccfc91dff8b7cec01b505223ac4d22" },
+        "poki-sdk.js": { "size": 5595, "sha256": "f5ac96b75421700c91f8dbc293c7d0f4726c41ebc24e60e143135b00aaffb5ec" },
+        "poki-sdk-core.js": { "size": 238826, "sha256": "93d31e47085a50804e4adfbd32755843423face0a74b862705b35537aaa343b0" },
+        "prebid4.12.0.js": { "size": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+        "index.html": { "size": 26629, "sha256": "3f30264948133171aaa4c1aa8704580922992bc16028c66fad05cde33776856a" },
+        "netlify.toml": { "size": 23, "sha256": null }
+      },
+      "source": {
+        "downloadedAt": "2026-12-03T06:12:00Z",
+        "repo": "noxyqtn/krokznocoinProject2",
+        "ref": "master",
+        "method": "tarball via api.github.com/repos/noxyqtn/krokznocoinProject2/tarball/master",
+        "family": "builds standalone web da Kiloo (família de portais igroutka/4399/poki), productVersion 1.94.0, Unity 2019.4.18f1",
+        "crossChecks": [
+          "bubbls/subwaysurfersmerge — blobs san-francisco/SanFrancisco.data.unityweb (bd50c520…) e .wasm.code.unityweb (9cc32e1f…) baixados em 2026-12-03: SHA-256 IDÊNTICOS aos nossos",
+          "hypackellite1/hypackellite1.github.io — files/load/subwaysurfers/Build/ com os mesmos 4 tamanhos de arquivo",
+          "Prabhudev5061/Subway-Surfers-Linux — Documentation/SanFrancisco/ARCHITECTURE.md registra os MESMOS 3 SHA-256 (data/wasm.code/wasm.framework), descritos como 'extracted unmodified' do SubwaySurfers-x86-64.AppImage (sha256 84a81c0c76abd5e58d31f94e1e9b1a5f823bf482f73db6e2fe63d5a27d37fc35)",
+          "UnityLoader.2019.2.js sha256 0b76f0b4… confere com o hash documentado na CITY_COMPATIBILITY_MATRIX.md (237,683 B) para as cidades da família Zurich/SF"
+        ]
+      }
+    },
+    "beijing": {
+      "label": "Beijing",
+      "status": "available-via-tool",
+      "productVersion": "1.94.0",
+      "unity": "2019.2.0f1",
+      "baseUrl": "build/beijing/",
+      "json": "beijing.alt.json",
+      "recipe": {
+        "repo": "tavvkkj/therealoness-builds-1",
+        "branch": "main",
+        "json": "game-assets/builds/beijing/beijing.alt.json"
+      },
+      "note": "wasm code/framework vêm de ../shared/ (a tool resolve as URLs a partir do próprio json e preserva o layout relativo em public/build/shared/)"
+    },
+    "zurich": {
+      "label": "Zurich",
+      "status": "available-via-tool",
+      "productVersion": "1.94.0",
+      "unity": "2019.4.18f1",
+      "baseUrl": "build/zurich/",
+      "json": "zurich.alt.json",
+      "recipe": { "repo": "tavvkkj/therealoness-builds-1", "branch": "main", "json": "game-assets/builds/zurich/zurich.alt.json" }
+    },
+    "paris": {
+      "label": "Paris",
+      "status": "available-via-tool",
+      "productVersion": "1.94.0",
+      "unity": "2019.2.0f1",
+      "baseUrl": "build/paris/",
+      "json": "paris.alt.json",
+      "recipe": { "repo": "tavvkkj/therealoness-builds-1", "branch": "main", "json": "game-assets/builds/paris/paris.alt.json" }
+    },
+    "cairo": {
+      "label": "Cairo",
+      "status": "available-via-tool",
+      "productVersion": "1.94.0",
+      "unity": "2019.2.0f1",
+      "baseUrl": "build/cairo/",
+      "json": "cairo.alt.json",
+      "recipe": { "repo": "tavvkkj/therealoness-builds-1", "branch": "main", "json": "game-assets/builds/cairo/cairo.alt.json" }
+    },
+    "tokyo": { "label": "Tokyo", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/tokyo/", "json": "tokyo.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/tokyo/tokyo.alt.json" } },
+    "newyork": { "label": "New York", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/newyork/", "json": "newyork.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/newyork/newyork.alt.json" } },
+    "miami": { "label": "Miami", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/miami/", "json": "miami.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/miami/miami.alt.json" } },
+    "london": { "label": "London", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "2019.2.0f1", "baseUrl": "build/london/", "json": "london.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/london/london.alt.json" } },
+    "mexico": { "label": "Mexico", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/mexico/", "json": "mexico.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/mexico/mexico.alt.json" } },
+    "barcelona": { "label": "Barcelona", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/barcelona/", "json": "barcelona.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-2", "branch": "main", "jsonPattern": "game-assets/builds/barcelona/barcelona.alt.json" } },
+    "bangkok": { "label": "Bangkok", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/bangkok/", "json": "bangkok.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/bangkok/bangkok.alt.json" } },
+    "venice": { "label": "Venice", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/venice/", "json": "venice.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/venice/venice.alt.json" } },
+    "rio": { "label": "Rio", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/rio/", "json": "rio.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/rio/rio.alt.json" } },
+    "moscow": { "label": "Moscow", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/moscow/", "json": "moscow.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/moscow/moscow.alt.json" } },
+    "winterholiday": { "label": "Winter Holiday", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/winterholiday/", "json": "winterholiday.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/winterholiday/winterholiday.alt.json" } },
+    "buenosaires": { "label": "Buenos Aires", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "?", "baseUrl": "build/buenosaires/", "json": "buenosaires.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/buenosaires/buenosaires.alt.json" } },
+    "berlin": { "label": "Berlin", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "2019.4.18f1", "baseUrl": "build/berlin/", "json": "berlin.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/berlin/berlin.alt.json" } },
+    "havana": { "label": "Havana", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "2019.2.0f1", "baseUrl": "build/havana/", "json": "havana.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/havana/havana.alt.json" } },
+    "monaco": { "label": "Monaco", "status": "available-via-tool", "productVersion": "1.94.0", "unity": "2019.4.18f1", "baseUrl": "build/monaco/", "json": "monaco.alt.json", "recipe": { "repo": "tavvkkj/therealoness-builds-3", "branch": "main", "jsonPattern": "game-assets/builds/monaco/monaco.alt.json" } }
+  },
+  "mirrors": {
+    "tavvkkj/therealoness-builds-1": "9 cidades (beijing, paris, cairo, zurich, houston, iceland, neworleans, saintpetersburg, hongkong) + shared wasm + training JSONs",
+    "tavvkkj/therealoness-builds-2": "7 cidades (tokyo, newyork, miami, london, mexico, sanfrancisco, barcelona)",
+    "tavvkkj/therealoness-builds-3": "9 cidades (bangkok, venice, rio, moscow, winterholiday, buenosaires, berlin, havana, monaco)",
+    "noxyqtn/krokznocoinProject2": "SF standalone completo (nosso build padrão) + wrapper de portal",
+    "bubbls/subwaysurfersmerge": "cidades com nomes originais (ZurichNewPrivacy, Beijing_2, Berlin, Havana_4…)",
+    "hypackellite1/hypackellite1.github.io": "portal com wrapper completo (4399.js, unity.js, master-loader.js, pokis sdk)"
+  }
+}

@@ -1,0 +1,20 @@
+# Normalização de texto para o código-fonte da nossa camada
+* text=auto eol=lf
+
+# Build oficial da Kiloo/SYBO: NUNCA deixar o git reescrever bytes
+# (nenhum arquivo proprietário pode ser modificado — regra do projeto)
+public/build/** binary
+*.unityweb binary
+*.wasm binary
+*.br binary
+*.gz binary
+
+# Binários assortedes
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.mp3 binary
+*.ogg binary
+*.ico binary
